@@ -7,7 +7,23 @@
 // group: 'skin' | 'hair' | 'nails'
 export const conditions = [
   {
-    id: 'rashes', group: 'skin', name: 'Skin rashes',
+    id: 'scars', group: 'skin', name: 'White spots & scars',
+    summary: 'Pale spots, marks or scars that stay on the skin after pimples, injuries or other skin problems.',
+    causes: ['Acne and pimples', 'Injuries, burns or surgery', 'Skin infections', 'Some skin conditions that cause pale patches'],
+    symptoms: ['Pale or white spots', 'Sunken pits or raised marks', 'Marks that stay long after a pimple or wound heals'],
+    seeDoctor: 'A white spot that is spreading, or a scar that grows, itches or hurts.',
+    help: 'CO2 laser for acne pits; other options after examination',
+  },
+  {
+    id: 'baldness', group: 'hair', name: 'Baldness (hair thinning)',
+    summary: 'Hair that slowly thins until bald areas appear, often running in families.',
+    causes: ['Family history and hormones (pattern baldness)', 'Age', 'Some scalp conditions or long illness'],
+    symptoms: ['Receding hairline', 'Thinning at the crown', 'Wider parting'],
+    seeDoctor: 'Early treatment works best, before many hair roots are lost.',
+    help: 'Scalp check with a dermatoscope, and PRP when suitable',
+  },
+  {
+    id: 'rashes', group: 'skin', name: 'Skin allergy & rashes',
     summary: 'Red, itchy or bumpy patches that appear on the skin.',
     causes: ['Infections (viral, bacterial or fungal)', 'Allergies', 'Side effects of medicines', 'Insect bites, plants or chemicals'],
     symptoms: ['Red or darker patches and bumps', 'Itching or burning', 'Small blisters or fluid-filled spots'],
@@ -63,13 +79,6 @@ export const conditions = [
     symptoms: ['Soft, rubbery lump that moves under the finger', 'Usually painless', 'Grows slowly on neck, shoulders, back or thighs'],
     seeDoctor: 'A lump that grows fast, is hard or painful should be checked.',
     help: 'Minor skin surgery',
-  },
-  {
-    id: 'cracked-heels', group: 'skin', name: 'Cracked heels',
-    summary: 'Dry, hard skin on the heels that splits into cracks.',
-    causes: ['Dry skin, especially in winter', 'Standing for long or walking barefoot', 'Very hot water baths', 'Diabetes, thyroid problems or skin conditions'],
-    symptoms: ['Rough, thick skin around the heel', 'Cracks that can hurt', 'Bleeding in deep cracks'],
-    seeDoctor: 'Deep, painful or bleeding cracks, or if you have diabetes.',
   },
   {
     id: 'sweating', group: 'skin', name: 'Excessive sweating',

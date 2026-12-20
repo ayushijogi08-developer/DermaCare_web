@@ -7,6 +7,7 @@ const NAV = [
   { label: 'Find treatment', id: 'concerns' },
   { label: 'Treatments', id: 'treatments' },
   { label: 'Results', id: 'results' },
+  { label: 'Conditions', id: 'conditions' },
   { label: 'Doctor', id: 'doctor' },
   { label: 'Your visit', id: 'process' },
   { label: 'Reviews', id: 'reviews' },
@@ -55,8 +56,8 @@ export default function Header() {
               src="/images/logo.png"
               alt={`${siteContent.clinicName} — ${siteContent.clinicSubtitle}`}
               className="header-logo"
-              width="64"
-              height="64"
+              width="92"
+              height="92"
             />
           </a>
 

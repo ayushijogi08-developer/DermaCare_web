@@ -14,15 +14,15 @@ export const siteContent = {
   shortDescription: "A specialized dermatology practice in Jatharpeth, Akola, focused on thoughtful consultation, rigorous diagnosis, and gentle, personalized clinical care.",
 
   doctor: {
-    name: "Dr. Shruti Kale (Dabholkar)",
-    title: "Consultant Dermatologist & Aesthetic Physician",
+    name: "Dr. Shruti Kale (Idhol)",
+    title: "Skin, Hair & Laser Speciality",
     // [PLACEHOLDER] Replace with actual degrees (e.g. MBBS, MD / DDVL / DVD)
-    qualifications: "MBBS, DDV, FAM (Fellowship in Aesthetic Medicine, Lasers & Cosmetology)",
+    qualifications: "MBBS, DDV, FAM (Fellowship in Aesthetic Medicine, Lasers & Cosmetology, Mumbai)",
     registrationNumber: "Reg. No. 2017/05/2314",
     image: null, // Clearly marked placeholder doctor portrait
     bio: [
-      "Dr. Shruti Kale (Dabholkar) leads Derma Care with a quiet, patient-first philosophy. She believes dermatological health is rooted in thorough clinical diagnosis, transparent communication, and individualized care rather than fleeting beauty trends.",
-      "With specialized clinical training in medical dermatology, laser aesthetics, and trichology, she takes time with every patient to understand root causes, explaining treatment options honestly with zero commercial pressure."
+      "Dr. Shruti Kale (Idhol) leads Derma Care with a quiet, patient-first philosophy. She believes dermatological health is rooted in thorough clinical diagnosis, transparent communication, and individualized care rather than fleeting beauty trends.",
+      "With a fellowship in aesthetic medicine, lasers and cosmetology from Mumbai, she takes time with every patient to understand root causes, explaining treatment options honestly with zero commercial pressure."
     ],
     philosophy: "Careful diagnosis first. We recommend only the treatments your skin genuinely requires."
   },
@@ -315,7 +315,7 @@ export const siteContent = {
       treatment: "Laser Toning & Consultation",
       rating: 5,
       placeholder: true,
-      text: "Very professional consultation. Doctor Dabholkar gave honest advice about laser sessions for my pigmentation. The atmosphere is calm and respectful, and appointments run punctually."
+      text: "Very professional consultation. Doctor Idhol gave honest advice about laser sessions for my pigmentation. The atmosphere is calm and respectful, and appointments run punctually."
     },
     {
       id: 4,

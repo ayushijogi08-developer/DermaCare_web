@@ -1,7 +1,7 @@
 .site-footer { padding-top: clamp(3.5rem, 6vw, 6rem); padding-bottom: 2rem; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.1fr 1.3fr; gap: 2.5rem; }
 .footer-logo-wrap { display: inline-block; background: #ffffff; padding: 0.6rem 0.85rem; border-radius: var(--r-md); margin-bottom: 1.1rem; }
-.footer-logo { height: 112px; width: auto; object-fit: contain; display: block; }
+.footer-logo { height: 132px; width: auto; object-fit: contain; display: block; }
 .footer-brand p:last-child { font-size: 1.02rem; max-width: 30ch; }
 .site-footer h4 { font-size: 1rem; font-weight: 600; color: var(--on-dark); margin-bottom: 1rem; letter-spacing: -0.005em; }
 .site-footer li { margin-bottom: 0.5rem; }

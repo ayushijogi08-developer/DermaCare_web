@@ -5,6 +5,7 @@ import Hero from './components/Hero';
 import ConcernSelector from './components/ConcernSelector';
 import Treatments from './components/Treatments';
 import BeforeAfter from './components/BeforeAfter';
+import Conditions from './components/Conditions';
 import Doctor from './components/Doctor';
 import Process from './components/Process';
 import Reviews from './components/Reviews';
@@ -22,6 +23,7 @@ export default function App() {
         <ConcernSelector />
         <Treatments />
         <BeforeAfter />
+        <Conditions />
         <Doctor />
         <Process />
         <Reviews />

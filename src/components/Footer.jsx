@@ -22,8 +22,8 @@ export default function Footer() {
                 src="/images/logo.png"
                 alt={`${siteContent.clinicName} — ${siteContent.clinicSubtitle}`}
                 className="footer-logo"
-                width="112"
-                height="112"
+                width="132"
+                height="132"
               />
             </a>
             <p>{siteContent.tagline}</p>

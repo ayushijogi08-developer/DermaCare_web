@@ -67,7 +67,7 @@ export default function Hero() {
           </h1>
 
           <p className="hero-sub">
-            Dermatology, laser and hair care from Dr. Shruti Kale (Dabholkar) in Jatharpeth, Akola. Careful diagnosis, honest plans, no unnecessary packages.
+            Dermatology, laser and hair care from Dr. Shruti Kale (Idhol) in Jatharpeth, Akola. Careful diagnosis, honest plans, no unnecessary packages.
           </p>
 
           <div className="hero-actions">

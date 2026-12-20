@@ -14,7 +14,7 @@
 .panel-trigger { position: absolute; inset: 0; width: 100%; text-align: left; padding: 1.4rem; display: flex; align-items: flex-end; }
 .panel-name { font-family: var(--font-ui); font-weight: 600; letter-spacing: -0.02em; font-size: 1.3rem; line-height: 1.1; }
 .panel:not(.is-active) .panel-name { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
-.panel.is-active .panel-name { position: absolute; top: 1.4rem; left: 1.4rem; font-size: 0.95rem; font-weight: 550; padding: 0.35rem 0.85rem; border-radius: 999px; background: rgba(248, 249, 245, 0.16); backdrop-filter: blur(8px); }
+.panel.is-active .panel-name { position: absolute; top: 1.4rem; left: 1.4rem; font-size: 0.95rem; font-weight: 550; padding: 0.35rem 0.85rem; border-radius: 999px; background: rgba(11, 48, 40, 0.78); color: #fff; backdrop-filter: blur(8px); }
 .panel-trigger:focus-visible { outline-offset: -5px; border-radius: var(--r-md); }
 
 .panel-body { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(1.4rem, 3vw, 2.4rem); display: grid; gap: 0.9rem; justify-items: start; pointer-events: none; }

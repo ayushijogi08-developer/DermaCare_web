@@ -1,4 +1,4 @@
-#conditions { background: #f6f1e4; color: var(--jade); }
+#conditions { background: #f8f9f5; color: var(--jade); }
 
 #conditions .cond-tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
 #conditions .cond-tab { padding: .55rem 1.2rem; border-radius: 999px; border: 1.5px solid var(--jade); font-family: var(--font-ui); font-weight: 550; font-size: .95rem; color: var(--jade); transition: background .25s, color .25s; }
