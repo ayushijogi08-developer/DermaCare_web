@@ -1,110 +1,62 @@
 import React from 'react';
 import { siteContent } from '../siteContent';
-import { ShieldAlert, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ShieldAlert } from 'lucide-react';
 import './Footer.css';
 
+const { location } = siteContent;
+const YEAR = new Date().getFullYear();
+const pick = (id) => () => window.dispatchEvent(new CustomEvent('select-treatment', { detail: { id } }));
+const FOCUS = [
+  ['Acne & blemish management', 'acne'], ['Pigmentation & melasma', 'pigmentation'], ['Medical Hydra Facial', 'hydra-facial'],
+  ['Hair PRP', 'hair-prp'], ['Q-Switched laser toning', 'laser-toning'], ['Laser tattoo removal', 'tattoo-removal'],
+];
+
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer className="site-footer">
+    <footer className="site-footer on-dark">
       <div className="container">
-        
-        {/* Top Footer Section */}
-        <div className="footer-top-grid">
-          
-          {/* Clinic Brand Column */}
-          <div className="footer-col brand-col">
-            <a href="#" className="clinic-wordmark footer-wordmark">
-              <span className="wordmark-title">{siteContent.clinicName}</span>
-              <span className="wordmark-sub">{siteContent.clinicSubtitle}</span>
-            </a>
-            <p className="footer-tagline">
-              {siteContent.tagline}
-            </p>
-            <div className="footer-doctor-badge">
-              <span>Led by {siteContent.doctor.name}</span>
-            </div>
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <p className="footer-name">{siteContent.clinicName}</p>
+            <p className="footer-sub">{siteContent.clinicSubtitle}</p>
+            <p>{siteContent.tagline}</p>
           </div>
-
-          {/* Quick Nav Links */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Navigation</h4>
-            <ul className="footer-nav-list">
-              <li><a href="#treatments">Clinical Treatments</a></li>
+          <nav aria-label="Footer">
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="#concerns">Find your treatment</a></li>
               <li><a href="#doctor">Meet Dr. Shruti</a></li>
-              <li><a href="#why-us">Our Standards</a></li>
-              <li><a href="#process">Your Visit</a></li>
-              <li><a href="#reviews">Patient Reviews</a></li>
+              <li><a href="#process">Your visit</a></li>
+              <li><a href="#reviews">Reviews</a></li>
               <li><a href="#faq">FAQ</a></li>
+              <li><a href="#contact">Visit &amp; hours</a></li>
+              <li><a href={siteContent.location.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a></li>
             </ul>
+          </nav>
+          <div>
+            <h4>Treatments</h4>
+            <ul>{FOCUS.map(([label, id]) => <li key={id}><a href="#treatments" onClick={pick(id)}>{label}</a></li>)}</ul>
           </div>
-
-          {/* Treatments Shortlist */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Care Focus</h4>
-            <ul className="footer-nav-list">
-              <li><a href="#treatments">Acne & Blemish Protocols</a></li>
-              <li><a href="#treatments">Pigmentation & Melasma</a></li>
-              <li><a href="#treatments">Medical Hydra Facial</a></li>
-              <li><a href="#treatments">Hair PRP Restoration</a></li>
-              <li><a href="#treatments">Q-Switched Laser Toning</a></li>
-              <li><a href="#treatments">Laser Tattoo Removal</a></li>
-            </ul>
-          </div>
-
-          {/* Clinic Hours & Address */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Location & Hours</h4>
-            <address className="footer-address">
-              <p>{siteContent.location.street}</p>
-              <p>{siteContent.location.city}, {siteContent.location.state} {siteContent.location.pincode}</p>
-              <a 
-                href={siteContent.location.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-brass footer-map-link"
-              >
-                <span>Google Maps Listing</span>
-                <ArrowUpRight size={13} strokeWidth={1.5} />
-              </a>
+          <div>
+            <h4>Find us</h4>
+            <address>
+              <p>{location.street}</p>
+              <p>{location.city}, {location.state} {location.pincode}</p>
+              <a href={location.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-link">Google Maps <ArrowUpRight size={14} /></a>
             </address>
-
-            <div className="footer-hours-summary">
-              <span className="hours-head">Consultation Hours:</span>
-              <p>Mon–Wed, Fri–Sat: 12:00 PM – 8:00 PM</p>
-              <p>Thursday: By appointment, extended</p>
-              <p>Sunday: Closed</p>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Medical Disclaimer Callout */}
-        <div className="footer-disclaimer-box">
-          <div className="disclaimer-icon-wrapper">
-            <ShieldAlert size={16} strokeWidth={1.5} />
-          </div>
-          <p className="disclaimer-text">
-            {siteContent.disclaimer}
-          </p>
-        </div>
-
-        {/* Hairline Divider */}
-        <hr className="section-divider footer-divider" />
-
-        {/* Bottom Bar: Copyright & Attribution */}
-        <div className="footer-bottom-bar">
-          <p className="footer-copy">
-            © {currentYear} {siteContent.clinicName} {siteContent.clinicSubtitle}. All rights reserved.
-          </p>
-          <div className="footer-payment-tag">
-            <span>UPI & Mobile Payments Accepted</span>
-            <span>·</span>
-            <span>Appointments Recommended</span>
+            <p className="footer-hours">Mon–Fri: 10:30 AM – 7:30 PM<br />Saturday: 10:30 AM – 12:00 PM<br />Sunday: closed</p>
           </div>
         </div>
 
+        <div className="disclaimer">
+          <ShieldAlert size={18} aria-hidden="true" />
+          <p>{siteContent.disclaimer}</p>
+        </div>
+
+        <div className="footer-bottom">
+          <p>© {YEAR} {siteContent.clinicName} {siteContent.clinicSubtitle}</p>
+          <p>UPI and cash accepted. Appointments recommended.</p>
+        </div>
       </div>
     </footer>
   );

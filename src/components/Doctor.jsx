@@ -1,94 +1,50 @@
 import React from 'react';
 import { siteContent } from '../siteContent';
-import ImageSlot from './ImageSlot';
-import { Award, Compass, HeartHandshake, CheckCircle } from 'lucide-react';
 import './Doctor.css';
 
+const { doctor, principles } = siteContent;
+const initials = doctor.name.replace(/\(.*?\)/g, '').replace(/^Dr\.?\s*/i, '').split(/\s+/).filter(Boolean).map((w) => w[0]).join('');
+
 export default function Doctor() {
-  const { doctor } = siteContent;
-
   return (
-    <section className="doctor-section section-padding" id="doctor">
-      <div className="container">
-        
-        <div className="doctor-grid">
-          
-          {/* Doctor Portrait ImageSlot (clearly marked placeholder for real doctor photo) */}
-          <div className="doctor-visual reveal-item">
-            <div className="doctor-image-frame">
-              <ImageSlot
-                src={doctor.image}
-                alt={`Doctor Portrait Placeholder - Dr. Shruti Kale (Dabholkar)`}
-                placeholderLabel="Dr. Shruti Kale (Dabholkar) — Portrait Placeholder"
-                variant="soft"
-                aspectRatio="4/5"
-                caption="Consultant Dermatologist & Aesthetic Physician"
-              />
-              <div className="doctor-cred-badge">
-                <Award size={20} strokeWidth={1.5} className="cred-badge-icon" />
-                <div>
-                  <span className="cred-title">Clinical Leadership</span>
-                  <span className="cred-sub">{doctor.qualifications}</span>
-                </div>
+    <section className="section doctor" id="doctor" aria-labelledby="doctor-title">
+      <div className="container doctor-grid">
+        <div className="doctor-card" data-reveal>
+          {doctor.image ? (
+            <img src={doctor.image} alt={`Portrait of ${doctor.name}`} loading="lazy" />
+          ) : (
+            <>
+              <span className="doctor-initials" aria-hidden="true">{initials}</span>
+              <div className="doctor-card-foot">
+                <strong>{doctor.name}</strong>
+                <span>{doctor.title}</span>
               </div>
-            </div>
-          </div>
-
-          {/* Editorial Bio & Philosophy */}
-          <div className="doctor-narrative reveal-item">
-            <span className="eyebrow">Medical Leadership</span>
-            <h2 className="section-title">{doctor.name}</h2>
-            <p className="doctor-role">{doctor.title}</p>
-
-            <div className="doctor-bio-paragraphs">
-              {doctor.bio.map((paragraph, index) => (
-                <p key={index} className="bio-para">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-
-            {/* Philosophy of Care Callout */}
-            <div className="philosophy-box hairline-card">
-              <div className="philosophy-header">
-                <Compass size={18} strokeWidth={1.5} className="philosophy-icon" />
-                <span className="philosophy-label">Philosophy of Care</span>
-              </div>
-              <blockquote className="philosophy-quote">
-                “{doctor.philosophy}”
-              </blockquote>
-            </div>
-
-            {/* Clinical Pillars */}
-            <div className="doctor-badges">
-              <div className="pillar-item">
-                <CheckCircle size={15} strokeWidth={1.5} className="pillar-icon" />
-                <span>Zero commercial pressure</span>
-              </div>
-              <div className="pillar-item">
-                <CheckCircle size={15} strokeWidth={1.5} className="pillar-icon" />
-                <span>Dedicated one-on-one consultation</span>
-              </div>
-              <div className="pillar-item">
-                <CheckCircle size={15} strokeWidth={1.5} className="pillar-icon" />
-                <span>Evidence-guided clinical roadmaps</span>
-              </div>
-            </div>
-
-            <div className="doctor-action-row">
-              <a href="#appointment-form" className="btn btn-primary">
-                Book Consultation with Dr. Shruti
-              </a>
-              <a href="#why-us" className="link-brass">
-                <span>Our Principles</span>
-                <span>→</span>
-              </a>
-            </div>
-
-          </div>
-
+            </>
+          )}
         </div>
 
+        <div className="doctor-copy">
+          <h2 id="doctor-title">{doctor.name.replace(/\s*\(.*\)/, '')}</h2>
+          <p className="doctor-role">
+            {doctor.title}
+            {doctor.hasCredentials && <> · {doctor.qualifications}</>}
+            {doctor.hasRegistration && <> · {doctor.registrationNumber}</>}
+          </p>
+          {doctor.bio.map((p, i) => <p key={i} className="doctor-bio">{p}</p>)}
+          <blockquote className="doctor-quote">{doctor.philosophy}</blockquote>
+        </div>
+
+        <div className="principles" data-reveal>
+          <h3>How care works here</h3>
+          <ul>
+            {principles.map((p) => (
+              <li key={p.title}>
+                <h4>{p.title}</h4>
+                <p>{p.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

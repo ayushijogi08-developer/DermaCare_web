@@ -1,122 +1,93 @@
-import React, { useMemo } from 'react';
-import { siteContent } from '../siteContent';
-import ImageSlot from './ImageSlot';
-import { Star, Clock, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { siteContent, getOpenState } from '../siteContent';
+import { ArrowRight, Star } from 'lucide-react';
 import './Hero.css';
 
+const TICKS = Array.from({ length: 90 }, (_, i) => i);
+
+function Lens() {
+  const ref = useRef(null);
+  const [pos, setPos] = useState({ x: 52, y: 40 });
+  const move = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    const x = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
+    const y = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
+    setPos({ x, y });
+  };
+  const key = (e) => {
+    const step = 8;
+    setPos((p) => ({
+      x: Math.min(100, Math.max(0, p.x + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0))),
+      y: Math.min(100, Math.max(0, p.y + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0))),
+    }));
+  };
+  return (
+    <div
+      className="lens"
+      ref={ref}
+      onPointerMove={move}
+      onKeyDown={key}
+      tabIndex={0}
+      role="img"
+      aria-label="Skin shown under 40 times magnification, as in a dermoscopy exam. Move the pointer or use arrow keys to scan across it."
+    >
+      <div className="lens-glass" style={{ backgroundPosition: `${pos.x}% ${pos.y}%` }} />
+      <svg className="lens-ring" viewBox="-100 -100 200 200" aria-hidden="true">
+        {TICKS.map((i) => (
+          <line key={i} x1="0" x2="0" y1={i % 10 === 0 ? -90 : -93} y2="-97" transform={`rotate(${i * 4})`} />
+        ))}
+      </svg>
+      <span className="lens-cross" aria-hidden="true" />
+      <span className="lens-label" aria-hidden="true">×40 · scale 1 mm</span>
+    </div>
+  );
+}
+
 export default function Hero() {
-  // Get today's hours dynamically based on current day
-  const todayInfo = useMemo(() => {
-    const todayIndex = new Date().getDay(); // 0 is Sunday
-    const currentDayObj = siteContent.hours.find(h => h.dayIndex === todayIndex);
-    return currentDayObj || siteContent.hours[0];
-  }, []);
+  const [state] = useState(() => getOpenState());
 
   return (
-    <section className="hero-section" id="hero">
-      <div className="container hero-container">
-        
-        {/* Left Column: Full Impact Editorial Copy */}
-        <div className="hero-content reveal-item">
-          
-          <div className="hero-chips-row">
-            <span className="hero-chip">
-              <span className="chip-dot" />
-              Skin · Hair · Laser — Akola
-            </span>
-            <span className="hero-chip hero-chip-highlight">
-              <Clock size={13} strokeWidth={1.5} />
-              Today: {todayInfo.isOpen ? todayInfo.hours : 'Closed'}
-            </span>
-          </div>
-
-          <h1 className="hero-headline">
-            Considered care for your <span className="hero-headline-italic">skin</span> and hair.
-          </h1>
-
-          <p className="hero-subtext">
-            Specialized dermatological consultations, gentle aesthetic lasers, and restorative hair therapies guided by Dr. Shruti Kale (Dabholkar) in Jatharpeth.
+    <section className="hero" id="hero">
+      <div className="container hero-grid">
+        <div className="hero-copy">
+          <p className={`status ${state.open ? 'is-open' : ''}`}>
+            <span className="status-dot" aria-hidden="true" />
+            <span>{state.label}</span>
+            {/\d/.test(state.day?.hours ?? '') && (
+              <>
+                <span className="status-sep" aria-hidden="true" />
+                <span>{state.day.hours}</span>
+              </>
+            )}
           </p>
 
-          <div className="hero-ctas">
-            <a href="#appointment-form" className="btn btn-primary hero-btn-main">
-              <span>Book Appointment</span>
-              <ArrowRight size={17} strokeWidth={1.5} />
-            </a>
-            <a href="#concerns" className="btn btn-outline hero-btn-sub">
-              <span>Find Your Treatment</span>
-              <Sparkles size={16} strokeWidth={1.5} />
-            </a>
+          <h1 className="hero-title">
+            <span className="line"><span>Look closely first.</span></span>
+            <span className="line"><span>Treat only what’s needed.</span></span>
+          </h1>
+
+          <p className="hero-sub">
+            Dermatology, laser and hair care from Dr. Shruti Kale (Dabholkar) in Jatharpeth, Akola. Careful diagnosis, honest plans, no unnecessary packages.
+          </p>
+
+          <div className="hero-actions">
+            <a href="#appointment-form" className="btn">Book appointment <ArrowRight size={18} /></a>
+            <a href="#concerns" className="btn btn-ghost">Find your treatment</a>
           </div>
 
-          {/* Floating Info Chips / Trust Row */}
-          <div className="hero-proof-row">
-            <div className="rating-badge">
-              <div className="stars-cluster" aria-label="5 out of 5 stars">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={15} fill="var(--color-accent)" stroke="var(--color-accent)" />
-                ))}
-              </div>
-              <span className="rating-score">{siteContent.proof.rating}</span>
-            </div>
-            <div className="proof-divider" />
-            <a 
-              href={siteContent.location.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="proof-link"
-              title="Read verified Google reviews"
-            >
-              <span>{siteContent.proof.reviewCount} Google reviews</span>
-              <span className="proof-arrow">↗</span>
-            </a>
-            <div className="proof-divider" />
-            <div className="doctor-tag">
-              <ShieldCheck size={16} strokeWidth={1.5} className="doctor-tag-icon" />
-              <span>Dr. Shruti Kale</span>
-            </div>
-          </div>
-
+          <a className="hero-proof" href={siteContent.location.mapsUrl} target="_blank" rel="noopener noreferrer">
+            <span className="stars" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={16} fill="currentColor" strokeWidth={0} />)}</span>
+            <strong>{siteContent.proof.rating}</strong>
+            <span>from {siteContent.proof.reviewCount} Google reviews</span>
+          </a>
         </div>
 
-        {/* Right Column: Full-Height Arched Editorial Photograph */}
-        <div className="hero-visual reveal-item">
-          <div className="hero-image-frame">
-            <ImageSlot
-              src="/images/hero.webp"
-              alt="Calm, sunlit treatment room at Derma Care Clinic Akola"
-              placeholderLabel="Derma Care Aesthetic Suite"
-              variant="arch"
-              aspectRatio="3/4"
-              priority={true}
-              zoomOnHover={true}
-            />
-
-            {/* Floating Info Card: Today's Clinic Hours */}
-            <div className="hero-floating-card">
-              <div className="floating-card-icon">
-                <Clock size={18} strokeWidth={1.5} />
-              </div>
-              <div className="floating-card-body">
-                <span className="floating-label">Consultation Status</span>
-                <span className="floating-value">
-                  {todayInfo.day}: {todayInfo.hours}
-                </span>
-                <span className="floating-status">
-                  {todayInfo.isOpen ? '● Consultation in session' : '○ Closed on Sundays'}
-                </span>
-              </div>
-            </div>
-
-            {/* Floating Doctor Badge */}
-            <div className="hero-floating-doctor-tag">
-              <span className="float-doc-title">Dr. Shruti Kale (Dabholkar)</span>
-              <span className="float-doc-sub">Consultant Dermatologist</span>
-            </div>
-
+        <div className="hero-visual">
+          <div className="hero-photo">
+            <img src="/images/hero.webp" width="900" height="1200" alt="A dermatologist in a white coat and gloves examining a magnified skin image on a tablet with a patient" fetchPriority="high" />
           </div>
+          <Lens />
         </div>
-
       </div>
     </section>
   );

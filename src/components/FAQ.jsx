@@ -1,66 +1,36 @@
 import React, { useState } from 'react';
 import { siteContent } from '../siteContent';
-import { ChevronDown } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import './FAQ.css';
 
 export default function FAQ() {
-  const [openIndex, setOpenIndex] = useState(0);
-
-  const toggleFAQ = (index) => {
-    setOpenIndex(openIndex === index ? -1 : index);
-  };
-
+  const [open, setOpen] = useState(0);
   return (
-    <section className="faq-section section-padding" id="faq">
-      <div className="container-narrow">
-        
-        {/* Section Header */}
-        <div className="faq-header text-center reveal-item">
-          <span className="eyebrow">Patient Inquiries</span>
-          <h2 className="section-title">Frequently asked questions.</h2>
-          <p className="section-description">
-            Transparent guidance regarding consultations, appointments, laser procedures, and clinical policies.
-          </p>
+    <section className="section faq" id="faq" aria-labelledby="faq-title">
+      <div className="container faq-grid">
+        <div className="faq-intro" data-reveal>
+          <h2 id="faq-title">Questions patients ask first.</h2>
+          <p>Can’t find yours? Mention it in the appointment form and Dr. Shruti will cover it in your consultation.</p>
+          <a href="#appointment-form" className="text-link">Ask in the form</a>
         </div>
-
-        {/* Accordion */}
-        <div className="faq-accordion reveal-item">
-          {siteContent.faqs.map((faq, index) => {
-            const isOpen = openIndex === index;
+        <ul className="faq-list">
+          {siteContent.faqs.map((f, i) => {
+            const isOpen = open === i;
             return (
-              <div 
-                key={index} 
-                className={`faq-item hairline-card ${isOpen ? 'is-open' : ''}`}
-              >
-                <button
-                  type="button"
-                  className="faq-question-btn"
-                  onClick={() => toggleFAQ(index)}
-                  aria-expanded={isOpen}
-                  aria-controls={`faq-answer-${index}`}
-                  id={`faq-btn-${index}`}
-                >
-                  <span className="faq-q-text">{faq.q}</span>
-                  <span className={`faq-icon-wrapper ${isOpen ? 'rotate' : ''}`}>
-                    <ChevronDown size={18} strokeWidth={1.5} />
-                  </span>
-                </button>
-
-                {isOpen && (
-                  <div 
-                    className="faq-answer"
-                    id={`faq-answer-${index}`}
-                    role="region"
-                    aria-labelledby={`faq-btn-${index}`}
-                  >
-                    <p className="faq-a-text">{faq.a}</p>
-                  </div>
-                )}
-              </div>
+              <li key={f.q} className={isOpen ? 'is-open' : ''}>
+                <h3>
+                  <button type="button" aria-expanded={isOpen} aria-controls={`faq-a-${i}`} id={`faq-q-${i}`} onClick={() => setOpen(isOpen ? -1 : i)}>
+                    <span>{f.q}</span>
+                    <Plus size={22} aria-hidden="true" />
+                  </button>
+                </h3>
+                <div className="faq-a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`}>
+                  <div><p>{f.a}</p></div>
+                </div>
+              </li>
             );
           })}
-        </div>
-
+        </ul>
       </div>
     </section>
   );

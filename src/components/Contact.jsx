@@ -1,352 +1,144 @@
-import React, { useState, useMemo } from 'react';
-import { siteContent } from '../siteContent';
-import { MapPin, Phone, MessageSquare, Clock, CreditCard, ExternalLink, CheckCircle2 } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { siteContent, getOpenState } from '../siteContent';
+import { MapPin, Phone, MessageCircle, CreditCard, ExternalLink, Check, Copy } from 'lucide-react';
 import './Contact.css';
 
+const { contact, location, hours } = siteContent;
+const GENERAL = 'General dermatology consultation';
+const BASE_OPTIONS = [GENERAL, ...siteContent.treatmentGroups.flatMap((g) => g.treatments.map((t) => t.name)), 'Laser hair reduction consultation'];
+const DAYS = hours.filter((h) => h.isOpen);
+
+const normalisePhone = (v) => v.replace(/[\s\-()]/g, '').replace(/^(\+?91|0)/, '');
+const validate = (d) => {
+  const e = {};
+  if (!d.name.trim()) e.name = 'Enter your full name.';
+  if (!/^[6-9]\d{9}$/.test(normalisePhone(d.phone))) e.phone = 'Enter a 10-digit Indian mobile number, for example 98765 43210.';
+  return e;
+};
+
 export default function Contact() {
-  const currentDayIndex = useMemo(() => new Date().getDay(), []);
+  const open = useMemo(() => getOpenState(), []);
+  const today = open.day?.dayIndex;
+  const [data, setData] = useState({ name: '', phone: '', treatment: GENERAL, day: DAYS[0].day, message: '' });
+  const [errors, setErrors] = useState({});
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const options = BASE_OPTIONS.includes(data.treatment) ? BASE_OPTIONS : [...BASE_OPTIONS, data.treatment];
 
-  // Form State
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    treatment: 'General Dermatology Consultation',
-    preferredDay: 'Monday',
-    message: ''
-  });
-
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [validationError, setValidationError] = useState('');
-
-  React.useEffect(() => {
-    const handlePrefill = (e) => {
-      if (e.detail && e.detail.treatment) {
-        setFormData(prev => ({
-          ...prev,
-          treatment: e.detail.treatment
-        }));
-      }
-    };
-    window.addEventListener('prefill-appointment', handlePrefill);
-    return () => window.removeEventListener('prefill-appointment', handlePrefill);
+  useEffect(() => {
+    const onPrefill = (e) => { if (e.detail?.treatment) { setData((d) => ({ ...d, treatment: e.detail.treatment })); setSent(false); } };
+    window.addEventListener('prefill-appointment', onPrefill);
+    return () => window.removeEventListener('prefill-appointment', onPrefill);
   }, []);
 
-  const handleChange = (e) => {
+  const set = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (validationError) setValidationError('');
+    setData((d) => ({ ...d, [name]: value }));
+    if (errors[name]) setErrors((x) => ({ ...x, [name]: undefined }));
   };
 
-  const handleSubmit = (e) => {
+  const summary = () =>
+    `Hello Derma Care, I would like to request an appointment.\nName: ${data.name.trim()}\nMobile: ${normalisePhone(data.phone)}\nFor: ${data.treatment}\nPreferred day: ${data.day}\nNotes: ${data.message.trim() || 'None'}`;
+
+  const submit = (e) => {
     e.preventDefault();
-    if (!formData.name.trim()) {
-      setValidationError('Please enter your full name.');
-      return;
-    }
-    if (!formData.phone.trim() || formData.phone.length < 10) {
-      setValidationError('Please enter a valid 10-digit mobile number.');
-      return;
-    }
-
-    // Client-side validated, show friendly success state and trigger optional WhatsApp flow
-    setFormSubmitted(true);
+    const found = validate(data);
+    setErrors(found);
+    if (Object.keys(found).length) { document.getElementById(Object.keys(found)[0] === 'name' ? 'f-name' : 'f-phone')?.focus(); return; }
+    setSent(true);
   };
 
-  const openWhatsAppRequest = () => {
-    const msg = `Hello Dr. Shruti / Derma Care Team,%0A%0AI would like to request an appointment:%0A*Name:* ${encodeURIComponent(formData.name)}%0A*Phone:* ${encodeURIComponent(formData.phone)}%0A*Treatment:* ${encodeURIComponent(formData.treatment)}%0A*Preferred Day:* ${encodeURIComponent(formData.preferredDay)}%0A*Notes:* ${encodeURIComponent(formData.message || 'None')}`;
-    window.open(`https://wa.me/${siteContent.contact.whatsappClean}?text=${msg}`, '_blank');
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(summary()); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { /* clipboard unavailable */ }
   };
 
   return (
-    <section className="contact-section section-padding" id="contact">
-      <div className="container">
-        
-        {/* Section Header */}
-        <div className="contact-header reveal-item">
-          <span className="eyebrow">Clinic Location & Hours</span>
-          <h2 className="section-title">Visit Derma Care Clinic.</h2>
-          <p className="section-description">
-            Centrally situated opposite Korde Hospital in Jatharpeth, Akola. Accessible parking, private consultation rooms, and digital payment options.
-          </p>
-        </div>
-
-        {/* 2-Column Grid */}
-        <div className="contact-grid">
-          
-          {/* Left Column: Hours Table & Direct Details */}
-          <div className="contact-info-col reveal-item">
-            
-            {/* Hours Table with Auto Highlight for Today */}
-            <div className="hours-card hairline-card">
-              <div className="card-heading-row">
-                <Clock size={18} strokeWidth={1.5} className="heading-icon" />
-                <h3 className="card-box-title">Consultation Hours</h3>
-              </div>
-              <ul className="hours-table">
-                {siteContent.hours.map((h) => {
-                  const isToday = h.dayIndex === currentDayIndex;
-                  return (
-                    <li key={h.day} className={`hours-row ${isToday ? 'is-today' : ''}`}>
-                      <span className="day-name">
-                        {h.day}
-                        {isToday && <span className="today-pill">Today</span>}
-                      </span>
-                      <span className={`day-time ${!h.isOpen ? 'closed' : ''}`}>
-                        {h.hours}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="hours-footnote">
-                {siteContent.contact.appointmentsNote}
-              </p>
-            </div>
-
-            {/* Address & Fast Contact Details */}
-            <div className="address-card hairline-card">
-              <div className="info-block">
-                <div className="info-icon-wrapper">
-                  <MapPin size={20} strokeWidth={1.5} />
-                </div>
-                <div className="info-text-group">
-                  <span className="info-label">Clinic Address</span>
-                  <p className="info-value">{siteContent.location.fullAddress}</p>
-                  <span className="info-subtext">Landmark: {siteContent.location.landmark}</span>
-                </div>
-              </div>
-
-              <div className="info-block">
-                <div className="info-icon-wrapper">
-                  <Phone size={20} strokeWidth={1.5} />
-                </div>
-                <div className="info-text-group">
-                  <span className="info-label">Direct Inquiries</span>
-                  <p className="info-value">
-                    <a href={`tel:${siteContent.contact.phoneClean}`} className="contact-link">
-                      {siteContent.contact.phone}
-                    </a>
-                  </p>
-                  <span className="info-subtext">Calls attended during consultation hours</span>
-                </div>
-              </div>
-
-              <div className="info-block">
-                <div className="info-icon-wrapper">
-                  <MessageSquare size={20} strokeWidth={1.5} />
-                </div>
-                <div className="info-text-group">
-                  <span className="info-label">WhatsApp Assistance</span>
-                  <p className="info-value">
-                    <a 
-                      href={`https://wa.me/${siteContent.contact.whatsappClean}?text=Hello%20Derma%20Care,%20I%20would%20like%20to%20inquire%20about%20a%20consultation`} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="contact-link"
-                    >
-                      {siteContent.contact.whatsapp}
-                    </a>
-                  </p>
-                  <span className="info-subtext">Message for appointment queries</span>
-                </div>
-              </div>
-
-              <div className="info-block">
-                <div className="info-icon-wrapper">
-                  <CreditCard size={20} strokeWidth={1.5} />
-                </div>
-                <div className="info-text-group">
-                  <span className="info-label">Payment Modes</span>
-                  <p className="info-value">{siteContent.contact.paymentsNote}</p>
-                </div>
-              </div>
-            </div>
-
+    <section className="section contact" id="contact" aria-labelledby="contact-title">
+      <div className="container contact-grid">
+        <div className="contact-info">
+          <div data-reveal>
+            <h2 id="contact-title">Visit Derma Care.</h2>
+            <p className="contact-lead">Opposite Korde Hospital in Jatharpeth, Akola. Digital payments accepted.</p>
           </div>
 
-          {/* Right Column: Appointment Form & Embedded Map */}
-          <div className="contact-action-col reveal-item">
-            
-            {/* Interactive Appointment Request Form */}
-            <div className="appointment-card hairline-card" id="appointment-form">
-              <div className="card-heading-row">
-                <span className="eyebrow">Direct Booking</span>
-                <h3 className="card-box-title">Request an Appointment</h3>
-                <p className="form-subnote">
-                  Submit your details and our team will get in touch to confirm your scheduled slot.
-                </p>
-              </div>
+          <div className="hours" data-reveal>
+            <p className={`hours-now ${open.open ? 'is-open' : ''}`}><span aria-hidden="true" />{open.label}</p>
+            <ul>
+              {hours.map((h) => (
+                <li key={h.day} className={h.dayIndex === today ? 'is-today' : ''}>
+                  <span>{h.day}{h.dayIndex === today && <em>Today</em>}</span>
+                  <span className={h.isOpen ? '' : 'is-closed'}>{h.hours}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="hours-note">{contact.appointmentsNote}</p>
+          </div>
 
-              {formSubmitted ? (
-                <div className="form-success-box" role="status" aria-live="polite">
-                  <CheckCircle2 size={36} strokeWidth={1.5} className="success-icon" />
-                  <h4 className="success-heading">Request Received</h4>
-                  <p className="success-msg">
-                    Thank you, <strong>{formData.name}</strong>. We have noted your request for {formData.treatment} on {formData.preferredDay}.
-                  </p>
-                  <p className="success-sub">
-                    Our clinic desk will reach out on <strong>{formData.phone}</strong> to confirm your exact appointment timing.
-                  </p>
-                  
-                  <div className="success-actions">
-                    <button 
-                      type="button" 
-                      onClick={openWhatsAppRequest}
-                      className="btn btn-primary btn-success-wa"
-                    >
-                      <span>Forward details via WhatsApp</span>
-                      <ExternalLink size={15} strokeWidth={1.5} />
-                    </button>
-                    <button 
-                      type="button" 
-                      onClick={() => setFormSubmitted(false)}
-                      className="btn-text-reset"
-                    >
-                      Submit another request
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="appointment-form" noValidate>
-                  {validationError && (
-                    <div className="form-error-banner" role="alert">
-                      {validationError}
-                    </div>
+          <ul className="details" data-reveal>
+            <li><MapPin size={20} /><div><strong>{location.fullAddress}</strong><a href={location.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-link">Open in Google Maps <ExternalLink size={14} /></a></div></li>
+            {contact.isConfigured && <li><Phone size={20} /><div><a href={`tel:${contact.phoneClean}`}><strong>{contact.phone}</strong></a><span>Calls answered during consultation hours</span></div></li>}
+            {contact.whatsappConfigured && <li><MessageCircle size={20} /><div><a href={`https://wa.me/${contact.whatsappClean}`} target="_blank" rel="noopener noreferrer"><strong>{contact.whatsapp}</strong></a><span>WhatsApp for appointment queries</span></div></li>}
+            <li><CreditCard size={20} /><div><span>{contact.paymentsNote}</span></div></li>
+          </ul>
+        </div>
+
+        <div className="contact-action">
+          <div className="form-card" id="appointment-form">
+            <h3>Request an appointment</h3>
+            {sent ? (
+              <div className="sent" role="status">
+                <span className="sent-icon"><Check size={26} /></span>
+                <h4>Your request is ready.</h4>
+                <p>Send it to the clinic desk to confirm a slot for <strong>{data.treatment}</strong> on <strong>{data.day}</strong>.</p>
+                <pre className="sent-summary">{summary()}</pre>
+                <div className="sent-actions">
+                  {contact.whatsappConfigured && (
+                    <a className="btn" href={`https://wa.me/${contact.whatsappClean}?text=${encodeURIComponent(summary())}`} target="_blank" rel="noopener noreferrer">Send on WhatsApp <ExternalLink size={16} /></a>
                   )}
-
-                  <div className="form-field-group">
-                    <label htmlFor="patient-name" className="form-label">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      id="patient-name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="e.g. Ramesh Deshmukh"
-                      className="form-input"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-field-group">
-                    <label htmlFor="patient-phone" className="form-label">
-                      Mobile Number *
-                    </label>
-                    <input
-                      type="tel"
-                      id="patient-phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="10-digit mobile number"
-                      className="form-input"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-row-duo">
-                    <div className="form-field-group">
-                      <label htmlFor="treatment-select" className="form-label">
-                        Area of Concern / Treatment
-                      </label>
-                      <select
-                        id="treatment-select"
-                        name="treatment"
-                        value={formData.treatment}
-                        onChange={handleChange}
-                        className="form-select"
-                      >
-                        <option value="General Dermatology Consultation">General Dermatology Consultation</option>
-                        <option value="Acne & Blemish Management">Acne & Blemish Management</option>
-                        <option value="Pigmentation & Melasma">Pigmentation & Melasma</option>
-                        <option value="Medical Hydra Facial">Medical Hydra Facial</option>
-                        <option value="Hair PRP Therapy">Hair PRP Therapy</option>
-                        <option value="Hair Fall & Scalp Care">Hair Fall & Scalp Care</option>
-                        <option value="Q-Switched Laser Toning">Q-Switched Laser Toning</option>
-                        <option value="Laser Tattoo Removal">Laser Tattoo Removal</option>
-                      </select>
-                    </div>
-
-                    <div className="form-field-group">
-                      <label htmlFor="preferred-day" className="form-label">
-                        Preferred Day
-                      </label>
-                      <select
-                        id="preferred-day"
-                        name="preferredDay"
-                        value={formData.preferredDay}
-                        onChange={handleChange}
-                        className="form-select"
-                      >
-                        <option value="Monday">Monday (12:00 PM – 8:00 PM)</option>
-                        <option value="Tuesday">Tuesday (12:00 PM – 8:00 PM)</option>
-                        <option value="Wednesday">Wednesday (12:00 PM – 8:00 PM)</option>
-                        <option value="Thursday">Thursday (Extended Hours / By Appt)</option>
-                        <option value="Friday">Friday (12:00 PM – 8:00 PM)</option>
-                        <option value="Saturday">Saturday (12:00 PM – 8:00 PM)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="form-field-group">
-                    <label htmlFor="patient-message" className="form-label">
-                      Brief Note or Questions (Optional)
-                    </label>
-                    <textarea
-                      id="patient-message"
-                      name="message"
-                      rows={3}
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder="Share any specific symptom, duration, or previous prescription..."
-                      className="form-textarea"
-                    />
-                  </div>
-
-                  <button type="submit" className="btn btn-primary btn-submit-form">
-                    Confirm Appointment Request
+                  <button type="button" className={`btn ${contact.whatsappConfigured ? 'btn-ghost' : ''}`} onClick={copy}>
+                    {copied ? <><Check size={17} /> Copied</> : <><Copy size={17} /> Copy request</>}
                   </button>
-                  <p className="form-privacy-note">
-                    Your information is kept strictly confidential and used solely for appointment scheduling.
-                  </p>
-                </form>
-              )}
-            </div>
-
-            {/* Embedded Google Map */}
-            <div className="map-card hairline-card">
-              <div className="map-header">
-                <span className="map-title">Location on Map</span>
-                <a 
-                  href={siteContent.location.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-brass"
-                >
-                  <span>Open in Google Maps</span>
-                  <ExternalLink size={14} strokeWidth={1.5} />
-                </a>
+                  <button type="button" className="text-link" onClick={() => setSent(false)}>Edit details</button>
+                </div>
               </div>
-              <div className="map-iframe-container">
-                <iframe
-                  title="Derma Care Clinic Location Map"
-                  src={siteContent.location.embedMapUrl}
-                  width="100%"
-                  height="260"
-                  style={{ border: 0 }}
-                  allowFullScreen=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
-            </div>
-
+            ) : (
+              <form onSubmit={submit} noValidate>
+                <div className="field">
+                  <label htmlFor="f-name">Full name</label>
+                  <input id="f-name" name="name" value={data.name} onChange={set} autoComplete="name" placeholder="Ramesh Deshmukh" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'e-name' : undefined} />
+                  {errors.name && <p className="err" id="e-name" role="alert">{errors.name}</p>}
+                </div>
+                <div className="field">
+                  <label htmlFor="f-phone">Mobile number</label>
+                  <input id="f-phone" name="phone" type="tel" inputMode="tel" value={data.phone} onChange={set} autoComplete="tel" placeholder="98765 43210" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'e-phone' : undefined} />
+                  {errors.phone && <p className="err" id="e-phone" role="alert">{errors.phone}</p>}
+                </div>
+                <div className="field-row">
+                  <div className="field">
+                    <label htmlFor="f-treatment">Concern or treatment</label>
+                    <select id="f-treatment" name="treatment" value={data.treatment} onChange={set}>{options.map((o) => <option key={o}>{o}</option>)}</select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="f-day">Preferred day</label>
+                    <select id="f-day" name="day" value={data.day} onChange={set}>
+                      {DAYS.map((d) => <option key={d.day} value={d.day}>{d.day}, {/\d/.test(d.hours) ? d.hours : 'by appointment'}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="f-msg">Anything we should know? <span>Optional</span></label>
+                  <textarea id="f-msg" name="message" rows={3} value={data.message} onChange={set} placeholder="Symptoms, how long you’ve had them, treatments tried" />
+                </div>
+                <button type="submit" className="btn btn-submit">Prepare my request</button>
+                <p className="privacy">Your details are used only to arrange your appointment.</p>
+              </form>
+            )}
           </div>
 
+          <div className="map">
+            <iframe title="Derma Care Clinic on Google Maps" src={location.embedMapUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+          </div>
         </div>
-
       </div>
     </section>
   );

@@ -1,203 +1,122 @@
 import React, { useState, useEffect } from 'react';
 import { siteContent } from '../siteContent';
-import { Menu, X, Phone, MessageSquare, MapPin } from 'lucide-react';
+import { Menu, X, Phone, MessageCircle, MapPin, CalendarCheck } from 'lucide-react';
 import './Header.css';
 
+const NAV = [
+  { label: 'Find treatment', id: 'concerns' },
+  { label: 'Treatments', id: 'treatments' },
+  { label: 'Results', id: 'results' },
+  { label: 'Doctor', id: 'doctor' },
+  { label: 'Your visit', id: 'process' },
+  { label: 'Reviews', id: 'reviews' },
+  { label: 'FAQ', id: 'faq' },
+];
+const { contact, location } = siteContent;
+const waLink = (text) => `https://wa.me/${contact.whatsappClean}?text=${encodeURIComponent(text)}`;
+
 export default function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('');
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Prevent background scroll when mobile menu is open
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isMobileMenuOpen]);
+    const els = [...NAV.map((n) => n.id), 'contact'].map((id) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
-  const navLinks = [
-    { label: 'Treatments', href: '#treatments' },
-    { label: 'Find Treatment', href: '#concerns' },
-    { label: 'Doctor', href: '#doctor' },
-    { label: 'The Space', href: '#gallery' },
-    { label: 'Reviews', href: '#reviews' },
-    { label: 'FAQ', href: '#faq' },
-    { label: 'Visit', href: '#contact' },
-  ];
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  }, [open]);
 
-  const handleLinkClick = () => {
-    setIsMobileMenuOpen(false);
-  };
+  const close = () => setOpen(false);
 
   return (
     <>
-      <header className={`site-header ${isScrolled ? 'is-scrolled' : 'is-transparent'}`}>
-        <div className="header-container container">
-          {/* Clinic Wordmark */}
-          <a href="#" className="clinic-wordmark" aria-label="Derma Care Home">
-            <span className="wordmark-title">{siteContent.clinicName}</span>
+      <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="container header-row">
+          <a href="#" className="wordmark" aria-label={`${siteContent.clinicName}, back to top`}>
+            <span className="wordmark-name">{siteContent.clinicName}</span>
             <span className="wordmark-sub">{siteContent.clinicSubtitle}</span>
           </a>
 
-          {/* Desktop Navigation */}
-          <nav className="desktop-nav" aria-label="Main Navigation">
-            <ul className="nav-list">
-              {navLinks.slice(0, 5).map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} className="nav-link">
-                    {link.label}
+          <nav className="desktop-nav" aria-label="Main">
+            <ul>
+              {NAV.map((n) => (
+                <li key={n.id}>
+                  <a href={`#${n.id}`} className={active === n.id ? 'is-active' : ''} aria-current={active === n.id ? 'true' : undefined}>
+                    {n.label}
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
 
-          {/* Desktop CTA */}
           <div className="header-actions">
-            <a href="#appointment-form" className="btn btn-primary btn-header">
-              Book Appointment
-            </a>
-
-            {/* Mobile Hamburger Toggle */}
-            <button
-              type="button"
-              className="mobile-menu-toggle"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? <X size={24} strokeWidth={1.5} /> : <Menu size={24} strokeWidth={1.5} />}
+            {contact.isConfigured && (
+              <a href={`tel:${contact.phoneClean}`} className="header-call" aria-label="Call the clinic"><Phone size={18} /></a>
+            )}
+            <a href="#appointment-form" className="btn btn-header">Book appointment</a>
+            <button type="button" className="menu-toggle" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
+              <Menu size={24} />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Slide-in Drawer */}
-      <div 
-        className={`mobile-menu-overlay ${isMobileMenuOpen ? 'is-open' : ''}`}
-        onClick={() => setIsMobileMenuOpen(false)}
-        aria-hidden={!isMobileMenuOpen}
-      />
-      <div 
-        className={`mobile-drawer ${isMobileMenuOpen ? 'is-open' : ''}`}
-        role="dialog" 
-        aria-modal="true" 
-        aria-label="Navigation Menu"
-      >
-        <div className="drawer-header">
-          <div className="drawer-wordmark">
-            <span className="wordmark-title">{siteContent.clinicName}</span>
-            <span className="wordmark-sub">{siteContent.clinicSubtitle}</span>
-          </div>
-          <button
-            type="button"
-            className="drawer-close"
-            onClick={() => setIsMobileMenuOpen(false)}
-            aria-label="Close menu"
-          >
-            <X size={24} strokeWidth={1.5} />
-          </button>
+      <div className={`drawer-scrim ${open ? 'is-open' : ''}`} onClick={close} aria-hidden="true" />
+      <aside className={`drawer on-dark ${open ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open} inert={!open ? '' : undefined}>
+        <div className="drawer-top">
+          <span className="wordmark-name">{siteContent.clinicName}</span>
+          <button type="button" className="menu-toggle" onClick={close} aria-label="Close menu"><X size={24} /></button>
         </div>
-
-        <nav className="mobile-nav">
-          <ul className="mobile-nav-list">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} onClick={handleLinkClick} className="mobile-nav-link">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="drawer-footer">
-          <div className="drawer-clinic-info">
-            <p className="drawer-doctor">{siteContent.doctor.name}</p>
-            <p className="drawer-loc">Opp. Korde Hospital, Jatharpeth</p>
-          </div>
-          <a
-            href="#appointment-form"
-            onClick={handleLinkClick}
-            className="btn btn-primary drawer-cta"
-          >
-            Request Appointment
-          </a>
+        <ul className="drawer-links">
+          {NAV.map((n) => (
+            <li key={n.id}><a href={`#${n.id}`} onClick={close}>{n.label}</a></li>
+          ))}
+          <li><a href="#contact" onClick={close}>Visit &amp; hours</a></li>
+        </ul>
+        <div className="drawer-foot">
+          <p>{siteContent.doctor.name}<br />{location.street}, {location.city}</p>
+          <a href="#appointment-form" onClick={close} className="btn btn-signal">Book appointment</a>
         </div>
-      </div>
-
-      {/* Desktop Floating Action Buttons (bottom-right on desktop) */}
-      <div className="desktop-floating-actions" aria-label="Quick contact buttons">
-        <a 
-          href={`https://wa.me/${siteContent.contact.whatsappClean}?text=Hello%20Derma%20Care%20Clinic,%20I%20would%20like%20to%20enquire%20about%20a%20consultation.`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="desktop-action-btn wa-btn"
-          title="Chat on WhatsApp"
-        >
-          <MessageSquare size={17} strokeWidth={1.5} />
-          <span>WhatsApp Inquiries</span>
-        </a>
-        <a 
-          href={`tel:${siteContent.contact.phoneClean}`} 
-          className="desktop-action-btn"
-          title="Call clinic directly"
-        >
-          <Phone size={17} strokeWidth={1.5} />
-          <span>{siteContent.contact.phone}</span>
-        </a>
-      </div>
-
-      {/* Mobile Sticky Bottom Action Bar (Call, WhatsApp, Directions, Book) */}
-      <aside className="mobile-sticky-bar" aria-label="Quick contact bar">
-        <a 
-          href={`tel:${siteContent.contact.phoneClean}`} 
-          className="sticky-action-btn"
-          aria-label="Call clinic directly"
-        >
-          <Phone size={18} strokeWidth={1.5} />
-          <span>Call</span>
-        </a>
-        <a 
-          href={`https://wa.me/${siteContent.contact.whatsappClean}?text=Hello%20Derma%20Care%20Clinic,%20I%20would%20like%20to%20enquire%20about%20an%20appointment.`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="sticky-action-btn"
-          aria-label="Chat on WhatsApp"
-        >
-          <MessageSquare size={18} strokeWidth={1.5} />
-          <span>WhatsApp</span>
-        </a>
-        <a 
-          href={siteContent.location.mapsUrl} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="sticky-action-btn"
-          aria-label="Get directions on Google Maps"
-        >
-          <MapPin size={18} strokeWidth={1.5} />
-          <span>Directions</span>
-        </a>
-        <a 
-          href="#appointment-form" 
-          className="sticky-action-btn sticky-action-primary"
-          aria-label="Book appointment"
-        >
-          <span>Book Now</span>
-        </a>
       </aside>
+
+      {/* Desktop: one quiet floating action, not a stack that covers content */}
+      <a
+        className="fab"
+        href={contact.whatsappConfigured ? waLink('Hello Derma Care, I would like to enquire about a consultation.') : '#appointment-form'}
+        {...(contact.whatsappConfigured ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        aria-label={contact.whatsappConfigured ? 'Chat on WhatsApp' : 'Book an appointment'}
+      >
+        {contact.whatsappConfigured ? <MessageCircle size={24} /> : <CalendarCheck size={24} />}
+        <span>{contact.whatsappConfigured ? 'WhatsApp' : 'Book'}</span>
+      </a>
+
+      {/* Mobile: sticky action bar (only shows actions that work) */}
+      <nav className="sticky-bar" aria-label="Quick actions">
+        {contact.isConfigured && <a href={`tel:${contact.phoneClean}`}><Phone size={19} /><span>Call</span></a>}
+        {contact.whatsappConfigured && (
+          <a href={waLink('Hello Derma Care, I would like to enquire about an appointment.')} target="_blank" rel="noopener noreferrer"><MessageCircle size={19} /><span>WhatsApp</span></a>
+        )}
+        <a href={location.mapsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={19} /><span>Directions</span></a>
+        <a href="#appointment-form" className="is-primary"><CalendarCheck size={19} /><span>Book</span></a>
+      </nav>
     </>
   );
 }
