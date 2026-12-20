@@ -51,8 +51,13 @@ export default function Header() {
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="container header-row">
           <a href="#" className="wordmark" aria-label={`${siteContent.clinicName}, back to top`}>
-            <span className="wordmark-name">{siteContent.clinicName}</span>
-            <span className="wordmark-sub">{siteContent.clinicSubtitle}</span>
+            <img
+              src="/images/logo.png"
+              alt={`${siteContent.clinicName} — ${siteContent.clinicSubtitle}`}
+              className="header-logo"
+              width="64"
+              height="64"
+            />
           </a>
 
           <nav className="desktop-nav" aria-label="Main">
@@ -82,7 +87,13 @@ export default function Header() {
       <div className={`drawer-scrim ${open ? 'is-open' : ''}`} onClick={close} aria-hidden="true" />
       <aside className={`drawer on-dark ${open ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open} inert={!open ? '' : undefined}>
         <div className="drawer-top">
-          <span className="wordmark-name">{siteContent.clinicName}</span>
+          <img
+            src="/images/logo.png"
+            alt={`${siteContent.clinicName} — ${siteContent.clinicSubtitle}`}
+            className="drawer-logo"
+            width="52"
+            height="52"
+          />
           <button type="button" className="menu-toggle" onClick={close} aria-label="Close menu"><X size={24} /></button>
         </div>
         <ul className="drawer-links">

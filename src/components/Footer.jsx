@@ -17,8 +17,15 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <p className="footer-name">{siteContent.clinicName}</p>
-            <p className="footer-sub">{siteContent.clinicSubtitle}</p>
+            <a href="#" className="footer-logo-wrap" aria-label={`${siteContent.clinicName}, back to top`}>
+              <img
+                src="/images/logo.png"
+                alt={`${siteContent.clinicName} — ${siteContent.clinicSubtitle}`}
+                className="footer-logo"
+                width="112"
+                height="112"
+              />
+            </a>
             <p>{siteContent.tagline}</p>
           </div>
           <nav aria-label="Footer">
